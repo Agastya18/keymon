@@ -2,8 +2,22 @@
 name = "keymoan"
 version = "0.1.0"
 edition = "2024"
-
+description = "Amazing blazingly fast multithreaded alternative to mechvibes"
+author = "Agastya gaur	<github: github.com/agastya18>"
+keywords = ["keymoan", "mechvibes", "keypress", "sounds"]
 [dependencies]
 console = "0.16.0"
 rdev = "0.5.3"
-rodio = "0.21.1"
+rodio = "0.20.1"
+clap = { version = "4.5.1", features = ["derive"] }
+indicatif = "0.17"
+dialoguer = "0.11.0"
+dirs = "4.0"
+tracing = "0.1.40"
+tracing-subscriber = "0.3.18"
+ureq = "2.10.1"
+zip = "2.2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+lazy_static = "1.4"
+anyhow = "1.0.98"

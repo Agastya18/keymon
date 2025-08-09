@@ -1,150 +1,45 @@
+mod commands;
+mod config;
+mod constants;
+mod errors;
+mod play_sound;
+mod sounds;
+#[allow(deprecated)]
+mod utils;
+use clap::{Parser, Subcommand};
+use commands::start::start;
 use console::Term;
-use rodio::{Decoder, OutputStreamBuilder};
-use std::io::BufReader;
-use std::fs::File;
+use rodio::OutputStream;
+use utils::create_pulse_directory;
+
+#[derive(Parser)]
+#[clap(name = "Keymaon", version = "0.1.2", author = "agastya gaur")]
+struct CLI {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    #[clap(name = "start")]
+    Start {
+        /// debug flag, to print debug information (-d, --debug)
+        #[clap(short, long)]
+        debug: bool,
+    },
+}
+
 fn main() {
-
-    let stdout = Term::buffered_stdout();
-
-    let stream_handle = OutputStreamBuilder::open_default_stream()
-        .expect("open default audio stream");
-    'game_loop: loop {
-        //  println!( "inside loop");
-        let file =  BufReader::new(File::open("/Users/agastyagaur/pd/keymoan/mech-keyboard-02-102918 (1).mp3").unwrap());
-        let source = Decoder::new(file).expect( "Failed to decode audio file");
-
-     
-
-        let ch= stdout.read_char();
-
-
-        match ch {
-            Ok('a') => {
-
-                stream_handle.mixer().add(source);
-                println!("You pressed 'a'");
-                
-            
-            },
-            Ok('b') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'b'");
-            },
-             Ok('c') => {
-               stream_handle.mixer().add(source);
-                println!("You pressed 'c'");
-            },
-             Ok('d') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'd'");
-            }, Ok('e') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'e'");
-            }, Ok('f') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'f'");
-            }, Ok('g') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'g'");
-            }, Ok('h') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'h'");
-            }, Ok('i') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'i'");
-            }, Ok('j') => {
-               stream_handle.mixer().add(source);
-               println!("You pressed 'j'");
-            }, Ok('k') => {
-               stream_handle.mixer().add(source);
-                println!("You pressed 'k'");
-            },
-                Ok('l') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'l'");
-                }, Ok('m') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'm'");
-                }, Ok('n') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'n'");
-                }, Ok('o') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'o'");
-                }, Ok('p') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'p'");
-                }, Ok('q') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'q'");
-                }, Ok('r') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'r'");
-                }, Ok('s') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 's'");
-                }, Ok('t') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 't'");
-                }, Ok('u') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'u'");
-                }, Ok('v') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'v'");
-                }, Ok('w') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'w'");
-                }, Ok('x') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'x'");
-                }, Ok('y') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'y'");
-                }, Ok('z') => {
-                stream_handle.mixer().add(source);
-                println!("You pressed 'z'");
-                },
-            Ok('1') => {
-                stream_handle.mixer().add(source);
-             
-            },
-            Ok('2') => {
-                stream_handle.mixer().add(source);
-            
-            },
-            Ok('3') => {
-                stream_handle.mixer().add(source);
-                
-            },
-            Ok('4') => {
-                stream_handle.mixer().add(source);
-            },
-            Ok('5') => {
-                stream_handle.mixer().add(source);
-            },          
-            Ok('6') => {
-                stream_handle.mixer().add(source);
-            },
-            Ok('7') => {
-                stream_handle.mixer().add(source);
-            },
-            Ok('8') => {
-                stream_handle.mixer().add(source);
-            },
-            Ok('9') => {
-                stream_handle.mixer().add(source);
-            },
-            Ok('0') => {
-                stream_handle.mixer().add(source);
+    let _ = create_pulse_directory();
+    let _ = Term::buffered_stdout();
+    let (_stream, stream_handle) = OutputStream::try_default().unwrap();
+    let args: CLI = CLI::parse();
+    let _ = match args.command {
+        Commands::Start { debug } => {
+            if debug {
+                tracing_subscriber::fmt::init();
             }
-           
-            _ => { 
-                // Handle other characters or do nothing
-            }
-            
+            start(debug, stream_handle)
         }
-          
-    
-    }
+    };
 }
